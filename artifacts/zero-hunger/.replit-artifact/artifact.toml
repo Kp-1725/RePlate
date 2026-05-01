@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Zero Hunger"
+version = "1.0.0"
+id = "artifacts/zero-hunger"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24605
+
+[services.development]
+run = "pnpm --filter @workspace/zero-hunger run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/zero-hunger", "run", "build" ]
+publicDir = "artifacts/zero-hunger/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24605"
+BASE_PATH = "/"

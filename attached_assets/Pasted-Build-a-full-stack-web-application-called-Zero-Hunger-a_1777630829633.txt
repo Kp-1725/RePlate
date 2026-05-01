@@ -1,0 +1,200 @@
+Build a full-stack web application called "Zero Hunger" — a real-time food redistribution platform that matches surplus perishable food to demand centres using expiry-aware routing and dynamic allocation.
+
+The system should minimize food waste while maximizing meals delivered efficiently.
+
+-----------------------------------
+🧠 CORE FUNCTIONAL REQUIREMENTS
+-----------------------------------
+
+1. User Roles:
+- Donor (restaurants, events, households)
+- NGO / Demand Center
+- Volunteer / Delivery Agent
+- Admin
+
+2. Food Listing (Supply Side):
+- Donors can add:
+  - food name/type
+  - quantity
+  - expiry time (timestamp)
+  - pickup location (lat, lng via map)
+  - optional image
+- Store in database
+
+3. Demand Requests:
+- NGOs can request food with:
+  - required quantity
+  - urgency level (low/medium/high)
+  - location
+
+4. Smart Matching Engine:
+- Automatically match supply with demand based on:
+  - nearest distance (Haversine formula)
+  - earliest expiry first (HIGH PRIORITY)
+  - quantity compatibility
+  - urgency level
+- Always prioritize food that will expire soon
+
+5. Dynamic Allocation:
+- Allow splitting one food supply across multiple NGOs
+- Reassign deliveries if:
+  - request rejected
+  - expired
+  - better match found
+
+6. Expiry-Aware Routing:
+- Ensure delivery routes prioritize fastest delivery for near-expiry food
+- Use map APIs for shortest path
+
+7. Delivery System:
+- Assign volunteers automatically
+- Delivery status flow:
+  pending → assigned → picked → in transit → delivered
+
+8. Real-Time System:
+- Use websockets for:
+  - live updates
+  - new food alerts
+  - delivery tracking
+
+9. Map-Based Interface:
+- Show:
+  - food supply points
+  - demand requests
+  - active deliveries
+- Filters:
+  - urgency
+  - expiry time
+  - distance
+
+10. Notifications:
+- Notify nearby NGOs when food is available
+- Notify volunteers for delivery tasks
+
+11. Dashboard:
+- Show metrics:
+  - meals delivered
+  - food saved
+  - CO2 saved
+  - active volunteers
+
+-----------------------------------
+🎨 UI / UX REQUIREMENTS (VERY IMPORTANT)
+-----------------------------------
+
+Design a CLEAN, MODERN, STARTUP-LEVEL UI.
+
+Use THIS EXACT COLOR PALETTE:
+
+- #EFEAD4 → background (soft cream)
+- #DDE7B2 → light green sections
+- #B1C07B → primary green (buttons, highlights)
+- #AA856B → accent brown
+- #6C594B → dark text / headers
+
+UI Style:
+- Minimal, soft, and calming (eco/sustainability feel)
+- Rounded cards (border-radius: 16px+)
+- Soft shadows
+- Smooth transitions and animations
+- High readability and spacing
+- Mobile-first responsive design
+
+-----------------------------------
+✨ UI COMPONENTS & LIBRARIES
+-----------------------------------
+
+Use:
+- Tailwind CSS
+- shadcn/ui components
+- Magic UI (for smooth modern effects)
+- Framer Motion (for animations)
+- Lucide Icons
+
+Add:
+- Animated cards
+- Hover effects
+- Smooth page transitions
+- Skeleton loaders
+- Toast notifications
+
+-----------------------------------
+🗺️ IMPORTANT UI SCREENS
+-----------------------------------
+
+1. Dashboard:
+- Metrics cards (meals, food saved, CO2, volunteers)
+- Map view (centered UI feature)
+- Recent donations
+- Urgent requests
+
+2. Map Page:
+- Interactive map with markers
+- Click to view food details
+- Filters panel
+
+3. Add Food Page:
+- Clean form with map picker
+
+4. Requests Page:
+- NGO demand list
+
+5. Deliveries Page:
+- Track delivery status
+
+6. Profile / Role-based UI
+
+-----------------------------------
+⚙️ TECH STACK
+-----------------------------------
+
+Frontend:
+- React (or Next.js preferred)
+- Tailwind CSS
+
+Backend:
+- Node.js + Express
+
+Database:
+- MongoDB
+
+Realtime:
+- Socket.io
+
+Maps:
+- Mapbox or Google Maps API
+
+Auth:
+- JWT-based authentication
+
+-----------------------------------
+🧱 CODE QUALITY
+-----------------------------------
+
+- Modular folder structure
+- Clean reusable components
+- API separation
+- Scalable architecture
+- Proper error handling
+
+-----------------------------------
+💡 BONUS FEATURES
+-----------------------------------
+
+- Rating system (NGO / donor)
+- Admin dashboard
+- AI demand prediction (basic placeholder)
+- CSR impact tracking
+
+-----------------------------------
+🎯 FINAL GOAL
+-----------------------------------
+
+The app should feel like a REAL startup product:
+- Smooth
+- Fast
+- Visually appealing
+- Easy to use
+- Impact-driven
+
+Focus heavily on UI/UX + real-world usability.

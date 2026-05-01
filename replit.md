@@ -2,7 +2,7 @@
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+pnpm workspace monorepo using TypeScript. Full-stack food redistribution platform "Zero Hunger".
 
 ## Stack
 
@@ -15,6 +15,41 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **Frontend**: React + Vite + Tailwind CSS + shadcn/ui + Framer Motion
+- **Maps**: react-leaflet + leaflet
+- **Auth**: JWT (bcryptjs + jsonwebtoken) stored in localStorage
+
+## App: Zero Hunger
+
+A real-time food redistribution platform matching surplus food to NGOs.
+
+### User Roles
+- **Donor**: Restaurants/households listing surplus food
+- **NGO**: Food banks creating requests
+- **Volunteer**: Delivery agents
+- **Admin**: Platform managers
+
+### Demo Login Credentials (password: `password` for all)
+- Donor: `donor@greenkitchen.com`
+- NGO: `ngo@hopengo.org`
+- Volunteer: `volunteer@example.com`
+- Admin: `admin@zerohunger.org`
+
+### Pages
+- `/` — Login/Register
+- `/dashboard` — Impact metrics, expiring soon alerts, recent activity
+- `/map` — Interactive Leaflet map with food/request/delivery markers
+- `/donate` — Donor food listing form
+- `/requests` — NGO food request management
+- `/deliveries` — Delivery tracking with status pipeline
+- `/admin` — Admin panel, user list, smart matching engine
+
+### Color Palette
+- `#EFEAD4` → background (soft cream)
+- `#DDE7B2` → light green sections
+- `#B1C07B` → primary green (buttons, highlights)
+- `#AA856B` → accent brown
+- `#6C594B` → dark text / headers
 
 ## Key Commands
 

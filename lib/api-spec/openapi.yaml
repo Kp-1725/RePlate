@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Zero Hunger Food Redistribution API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: food-listings
+    description: Food supply listings
+  - name: requests
+    description: NGO food requests
+  - name: deliveries
+    description: Delivery management
+  - name: matches
+    description: Smart matching engine
+  - name: dashboard
+    description: Dashboard metrics and summaries
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,426 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /food-listings:
+    get:
+      operationId: listFoodListings
+      tags: [food-listings]
+      summary: List all food listings
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [available, partially_allocated, fully_allocated, expired]
+        - name: urgency
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high]
+      responses:
+        "200":
+          description: List of food listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodListing"
+    post:
+      operationId: createFoodListing
+      tags: [food-listings]
+      summary: Create a food listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateFoodListingBody"
+      responses:
+        "201":
+          description: Food listing created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodListing"
+
+  /food-listings/{id}:
+    get:
+      operationId: getFoodListing
+      tags: [food-listings]
+      summary: Get a food listing by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Food listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodListing"
+    put:
+      operationId: updateFoodListing
+      tags: [food-listings]
+      summary: Update a food listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateFoodListingBody"
+      responses:
+        "200":
+          description: Updated food listing
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodListing"
+    delete:
+      operationId: deleteFoodListing
+      tags: [food-listings]
+      summary: Delete a food listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /food-listings/expiring-soon:
+    get:
+      operationId: getExpiringSoon
+      tags: [food-listings]
+      summary: Get food listings expiring within 2 hours
+      responses:
+        "200":
+          description: Expiring soon listings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodListing"
+
+  /requests:
+    get:
+      operationId: listRequests
+      tags: [requests]
+      summary: List all food requests
+      parameters:
+        - name: urgency
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, partially_filled, fulfilled, cancelled]
+      responses:
+        "200":
+          description: List of requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FoodRequest"
+    post:
+      operationId: createRequest
+      tags: [requests]
+      summary: Create a food request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRequestBody"
+      responses:
+        "201":
+          description: Request created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodRequest"
+
+  /requests/{id}:
+    get:
+      operationId: getRequest
+      tags: [requests]
+      summary: Get a food request by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Food request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodRequest"
+    put:
+      operationId: updateRequest
+      tags: [requests]
+      summary: Update a food request
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRequestBody"
+      responses:
+        "200":
+          description: Updated request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FoodRequest"
+
+  /deliveries:
+    get:
+      operationId: listDeliveries
+      tags: [deliveries]
+      summary: List all deliveries
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, assigned, picked, in_transit, delivered]
+        - name: volunteerId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of deliveries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Delivery"
+    post:
+      operationId: createDelivery
+      tags: [deliveries]
+      summary: Create a delivery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDeliveryBody"
+      responses:
+        "201":
+          description: Delivery created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delivery"
+
+  /deliveries/{id}:
+    get:
+      operationId: getDelivery
+      tags: [deliveries]
+      summary: Get a delivery by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Delivery
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delivery"
+
+  /deliveries/{id}/status:
+    patch:
+      operationId: updateDeliveryStatus
+      tags: [deliveries]
+      summary: Update delivery status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDeliveryStatusBody"
+      responses:
+        "200":
+          description: Updated delivery
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Delivery"
+
+  /matches/run:
+    post:
+      operationId: runMatching
+      tags: [matches]
+      summary: Run the smart matching engine
+      responses:
+        "200":
+          description: Matching results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MatchingResult"
+
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List all matches
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard metrics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/map-data:
+    get:
+      operationId: getMapData
+      tags: [dashboard]
+      summary: Get all map markers (food listings, requests, deliveries)
+      responses:
+        "200":
+          description: Map data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MapData"
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [auth]
+      summary: List all users (admin)
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +462,411 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [donor, ngo, volunteer, admin]
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+        organizationName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required: [id, name, email, role, createdAt]
+
+    RegisterBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        role:
+          type: string
+          enum: [donor, ngo, volunteer, admin]
+        organizationName:
+          type: string
+          nullable: true
+        lat:
+          type: number
+          nullable: true
+        lng:
+          type: number
+          nullable: true
+      required: [name, email, password, role]
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required: [email, password]
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required: [user, token]
+
+    FoodListing:
+      type: object
+      properties:
+        id:
+          type: integer
+        donorId:
+          type: integer
+        foodName:
+          type: string
+        foodType:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        expiryTime:
+          type: string
+        pickupLat:
+          type: number
+        pickupLng:
+          type: number
+        pickupAddress:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [available, partially_allocated, fully_allocated, expired]
+        allocatedQuantity:
+          type: number
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        donor:
+          $ref: "#/components/schemas/User"
+          nullable: true
+      required: [id, donorId, foodName, foodType, quantity, unit, expiryTime, pickupLat, pickupLng, status, allocatedQuantity, createdAt]
+
+    CreateFoodListingBody:
+      type: object
+      properties:
+        foodName:
+          type: string
+        foodType:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        expiryTime:
+          type: string
+        pickupLat:
+          type: number
+        pickupLng:
+          type: number
+        pickupAddress:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [foodName, foodType, quantity, unit, expiryTime, pickupLat, pickupLng]
+
+    UpdateFoodListingBody:
+      type: object
+      properties:
+        foodName:
+          type: string
+        foodType:
+          type: string
+        quantity:
+          type: number
+        unit:
+          type: string
+        expiryTime:
+          type: string
+        pickupAddress:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [available, partially_allocated, fully_allocated, expired]
+
+    FoodRequest:
+      type: object
+      properties:
+        id:
+          type: integer
+        ngoId:
+          type: integer
+        requiredQuantity:
+          type: number
+        unit:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high]
+        lat:
+          type: number
+        lng:
+          type: number
+        address:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [open, partially_filled, fulfilled, cancelled]
+        filledQuantity:
+          type: number
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        ngo:
+          $ref: "#/components/schemas/User"
+          nullable: true
+      required: [id, ngoId, requiredQuantity, unit, urgency, lat, lng, status, filledQuantity, createdAt]
+
+    CreateRequestBody:
+      type: object
+      properties:
+        requiredQuantity:
+          type: number
+        unit:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high]
+        lat:
+          type: number
+        lng:
+          type: number
+        address:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+      required: [requiredQuantity, unit, urgency, lat, lng]
+
+    UpdateRequestBody:
+      type: object
+      properties:
+        requiredQuantity:
+          type: number
+        unit:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high]
+        address:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [open, partially_filled, fulfilled, cancelled]
+
+    Delivery:
+      type: object
+      properties:
+        id:
+          type: integer
+        foodListingId:
+          type: integer
+        requestId:
+          type: integer
+        volunteerId:
+          type: integer
+          nullable: true
+        allocatedQuantity:
+          type: number
+        status:
+          type: string
+          enum: [pending, assigned, picked, in_transit, delivered]
+        estimatedDistance:
+          type: number
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        deliveredAt:
+          type: string
+          nullable: true
+        foodListing:
+          $ref: "#/components/schemas/FoodListing"
+          nullable: true
+        request:
+          $ref: "#/components/schemas/FoodRequest"
+          nullable: true
+        volunteer:
+          $ref: "#/components/schemas/User"
+          nullable: true
+      required: [id, foodListingId, requestId, allocatedQuantity, status, createdAt]
+
+    CreateDeliveryBody:
+      type: object
+      properties:
+        foodListingId:
+          type: integer
+        requestId:
+          type: integer
+        volunteerId:
+          type: integer
+          nullable: true
+        allocatedQuantity:
+          type: number
+        notes:
+          type: string
+          nullable: true
+      required: [foodListingId, requestId, allocatedQuantity]
+
+    UpdateDeliveryStatusBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, assigned, picked, in_transit, delivered]
+        volunteerId:
+          type: integer
+          nullable: true
+      required: [status]
+
+    Match:
+      type: object
+      properties:
+        id:
+          type: integer
+        foodListingId:
+          type: integer
+        requestId:
+          type: integer
+        score:
+          type: number
+        distance:
+          type: number
+        expiryUrgency:
+          type: number
+        allocatedQuantity:
+          type: number
+        status:
+          type: string
+          enum: [suggested, accepted, rejected]
+        createdAt:
+          type: string
+        foodListing:
+          $ref: "#/components/schemas/FoodListing"
+          nullable: true
+        request:
+          $ref: "#/components/schemas/FoodRequest"
+          nullable: true
+      required: [id, foodListingId, requestId, score, distance, expiryUrgency, allocatedQuantity, status, createdAt]
+
+    MatchingResult:
+      type: object
+      properties:
+        matches:
+          type: array
+          items:
+            $ref: "#/components/schemas/Match"
+        deliveriesCreated:
+          type: integer
+        message:
+          type: string
+      required: [matches, deliveriesCreated, message]
+
+    DashboardStats:
+      type: object
+      properties:
+        totalMealsDelivered:
+          type: integer
+        totalFoodSavedKg:
+          type: number
+        co2SavedKg:
+          type: number
+        activeVolunteers:
+          type: integer
+        activeFoodListings:
+          type: integer
+        openRequests:
+          type: integer
+        pendingDeliveries:
+          type: integer
+        todayDonations:
+          type: integer
+        expiringIn2Hours:
+          type: integer
+      required: [totalMealsDelivered, totalFoodSavedKg, co2SavedKg, activeVolunteers, activeFoodListings, openRequests, pendingDeliveries, todayDonations, expiringIn2Hours]
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [donation, request, delivery, match]
+        title:
+          type: string
+        description:
+          type: string
+        timestamp:
+          type: string
+        urgency:
+          type: string
+          enum: [low, medium, high]
+          nullable: true
+      required: [id, type, title, description, timestamp]
+
+    MapData:
+      type: object
+      properties:
+        foodListings:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodListing"
+        requests:
+          type: array
+          items:
+            $ref: "#/components/schemas/FoodRequest"
+        deliveries:
+          type: array
+          items:
+            $ref: "#/components/schemas/Delivery"
+      required: [foodListings, requests, deliveries]
