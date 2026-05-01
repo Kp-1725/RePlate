@@ -9,9 +9,10 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Leaf } from "lucide-react";
+import { Leaf, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { Link } from "wouter";
 
 const loginSchema = z.object({
   email: z.string().email(),
@@ -57,7 +58,7 @@ export default function Login() {
     setIsSubmitting(true);
     try {
       await register(values);
-      toast({ title: "Account created", description: "Welcome to Zero Hunger!" });
+      toast({ title: "Account created", description: "Welcome to RePlate!" });
     } catch (error: any) {
       toast({ title: "Registration failed", description: error.message || "Failed to create account", variant: "destructive" });
     } finally {
@@ -80,8 +81,17 @@ export default function Login() {
           <div className="bg-primary/20 p-4 rounded-2xl text-primary mb-4">
             <Leaf className="w-12 h-12" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">Zero Hunger</h1>
-          <p className="text-foreground/80 mt-2 text-center">Mission control for food rescue.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">RePlate</h1>
+          <p className="text-foreground/60 mt-2 text-center">Mission control for food rescue.</p>
+        </div>
+
+        <div className="mb-4">
+          <Link href="/">
+            <button className="flex items-center gap-1.5 text-sm text-foreground/50 hover:text-foreground/80 transition-colors">
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to home
+            </button>
+          </Link>
         </div>
 
         <Card className="border-card-border shadow-xl bg-card/80 backdrop-blur-sm">

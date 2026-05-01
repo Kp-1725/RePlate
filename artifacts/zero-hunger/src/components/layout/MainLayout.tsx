@@ -19,11 +19,13 @@ export function MainLayout({ children }: MainLayoutProps) {
     );
   }
 
-  if (!user && location !== "/") {
-    return <Redirect to="/" />;
+  const publicPaths = ["/", "/login"];
+
+  if (!user && !publicPaths.includes(location)) {
+    return <Redirect to="/login" />;
   }
 
-  if (location === "/") {
+  if (publicPaths.includes(location)) {
     return <>{children}</>;
   }
 

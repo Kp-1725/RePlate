@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { MainLayout } from "@/components/layout/MainLayout";
 
+import Landing from "@/pages/landing";
 import Login from "@/pages/login";
 import Dashboard from "@/pages/dashboard";
 import Map from "@/pages/map";
@@ -20,7 +21,8 @@ function Router() {
   return (
     <MainLayout>
       <Switch>
-        <Route path="/" component={Login} />
+        <Route path="/" component={Landing} />
+        <Route path="/login" component={Login} />
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/map" component={Map} />
         <Route path="/donate" component={Donate} />

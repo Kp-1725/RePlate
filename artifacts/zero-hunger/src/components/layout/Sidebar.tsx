@@ -36,7 +36,7 @@ export function Sidebar() {
         <div className="bg-primary/20 p-2 rounded-xl text-primary">
           <Leaf className="w-6 h-6" />
         </div>
-        <span className="text-xl font-bold text-foreground tracking-tight">Zero Hunger</span>
+        <span className="text-xl font-bold text-foreground tracking-tight">RePlate</span>
       </div>
 
       <nav className="flex-1 space-y-1">
