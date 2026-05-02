@@ -5,8 +5,8 @@
       "src": "artifacts/zero-hunger/package.json",
       "use": "@vercel/static-build",
       "config": {
-        "buildCommand": "pnpm --filter @workspace/zero-hunger run build",
-        "distDir": "artifacts/zero-hunger/dist/public"
+        "buildCommand": "pnpm --filter zero-hunger build",
+        "distDir": "artifacts/zero-hunger/dist"
       }
     },
     {
@@ -17,11 +17,11 @@
   "routes": [
     {
       "src": "/api/(.*)",
-      "dest": "/artifacts/api-server/api/index.ts"
+      "dest": "artifacts/api-server/api/index.ts"
     },
     {
       "src": "/(.*)",
-      "dest": "/artifacts/zero-hunger/dist/public/$1"
+      "dest": "artifacts/zero-hunger/dist/$1"
     }
   ]
 }
