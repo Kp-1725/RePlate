@@ -6,7 +6,7 @@
       "use": "@vercel/static-build",
       "config": {
         "buildCommand": "pnpm --filter @workspace/zero-hunger run build",
-        "distDir": "artifacts/zero-hunger/dist/public"
+        "distDir": "dist/public"
       }
     },
     {
@@ -20,8 +20,11 @@
       "dest": "/artifacts/api-server/api/index.ts"
     },
     {
+      "handle": "filesystem"
+    },
+    {
       "src": "/(.*)",
-      "dest": "/artifacts/zero-hunger/dist/public/$1"
+      "dest": "/index.html"
     }
   ]
 }
