@@ -1,30 +1,15 @@
 {
-  "version": 2,
-  "builds": [
+  "installCommand": "corepack pnpm install --frozen-lockfile",
+  "buildCommand": "corepack pnpm --filter @workspace/zero-hunger run build",
+  "outputDirectory": "artifacts/zero-hunger/dist/public",
+  "rewrites": [
     {
-      "src": "artifacts/zero-hunger/package.json",
-      "use": "@vercel/static-build",
-      "config": {
-        "buildCommand": "pnpm --filter @workspace/zero-hunger run build",
-        "distDir": "dist/public"
-      }
+      "source": "/api/(.*)",
+      "destination": "/api/$1"
     },
     {
-      "src": "artifacts/api-server/api/index.ts",
-      "use": "@vercel/node"
-    }
-  ],
-  "routes": [
-    {
-      "src": "/api/(.*)",
-      "dest": "/artifacts/api-server/api/index.ts"
-    },
-    {
-      "handle": "filesystem"
-    },
-    {
-      "src": "/(.*)",
-      "dest": "/index.html"
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
