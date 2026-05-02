@@ -1,8 +1,20 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { User, LoginBody, RegisterBody } from "@workspace/api-client-react";
-import { login as apiLogin, register as apiRegister, getMe } from "@workspace/api-client-react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  ReactNode,
+} from "react";
 import { useLocation } from "wouter";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { User, type LoginBody, type RegisterBody } from "@workspace/api-client-react";
+import {
+  clearAuth,
+  fetchCurrentUser,
+  loadStoredAuth,
+  login as authLogin,
+  persistAuth,
+  register as authRegister,
+} from "../services/auth.service";
 
 interface AuthContextType {
   user: User | null;
@@ -15,11 +27,6 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Set the auth token getter for API calls
-setAuthTokenGetter(() => {
-  return localStorage.getItem("auth_token");
-});
-
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -28,17 +35,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const initAuth = async () => {
-      const storedToken = localStorage.getItem("auth_token");
-      if (storedToken) {
-        setToken(storedToken);
+      const storedAuth = loadStoredAuth();
+      if (storedAuth.token) {
+        setToken(storedAuth.token);
         try {
-          const userData = await getMe({ headers: { Authorization: `Bearer ${storedToken}` } });
+          const userData = await fetchCurrentUser(storedAuth.token);
           setUser(userData);
-          localStorage.setItem("auth_user", JSON.stringify(userData));
+          persistAuth({ token: storedAuth.token, user: userData });
         } catch (error) {
           console.error("Failed to load user", error);
-          localStorage.removeItem("auth_token");
-          localStorage.removeItem("auth_user");
+          clearAuth();
           setToken(null);
           setUser(null);
         }
@@ -52,11 +58,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (data: LoginBody) => {
     setIsLoading(true);
     try {
-      const response = await apiLogin(data);
+      const response = await authLogin(data);
       setToken(response.token);
       setUser(response.user);
-      localStorage.setItem("auth_token", response.token);
-      localStorage.setItem("auth_user", JSON.stringify(response.user));
+      persistAuth({ token: response.token, user: response.user });
       setLocation("/dashboard");
     } finally {
       setIsLoading(false);
@@ -66,11 +71,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = async (data: RegisterBody) => {
     setIsLoading(true);
     try {
-      const response = await apiRegister(data);
+      const response = await authRegister(data);
       setToken(response.token);
       setUser(response.user);
-      localStorage.setItem("auth_token", response.token);
-      localStorage.setItem("auth_user", JSON.stringify(response.user));
+      persistAuth({ token: response.token, user: response.user });
       setLocation("/dashboard");
     } finally {
       setIsLoading(false);
@@ -80,13 +84,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = () => {
     setToken(null);
     setUser(null);
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("auth_user");
+    clearAuth();
     setLocation("/");
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, isLoading }}>
+    <AuthContext.Provider
+      value={{ user, token, login, register, logout, isLoading }}
+    >
       {children}
     </AuthContext.Provider>
   );

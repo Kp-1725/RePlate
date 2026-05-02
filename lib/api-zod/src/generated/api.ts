@@ -18,11 +18,11 @@ export const HealthCheckResponse = zod.object({
  * @summary Register a new user
  */
 export const RegisterBody = zod.object({
-  name: zod.string(),
-  email: zod.string(),
-  password: zod.string(),
+  name: zod.string().min(2).max(100),
+  email: zod.string().email().max(254),
+  password: zod.string().min(6).max(128),
   role: zod.enum(["donor", "ngo", "volunteer", "admin"]),
-  organizationName: zod.string().nullish(),
+  organizationName: zod.string().max(100).nullish(),
   lat: zod.number().nullish(),
   lng: zod.number().nullish(),
 });
@@ -31,8 +31,8 @@ export const RegisterBody = zod.object({
  * @summary Login
  */
 export const LoginBody = zod.object({
-  email: zod.string(),
-  password: zod.string(),
+  email: zod.string().email().max(254),
+  password: zod.string().min(6).max(128),
 });
 
 export const LoginResponse = zod.object({
@@ -113,16 +113,16 @@ export const ListFoodListingsResponse = zod.array(ListFoodListingsResponseItem);
  * @summary Create a food listing
  */
 export const CreateFoodListingBody = zod.object({
-  foodName: zod.string(),
-  foodType: zod.string(),
+  foodName: zod.string().min(1).max(100),
+  foodType: zod.string().min(1).max(50),
   quantity: zod.number(),
-  unit: zod.string(),
+  unit: zod.string().min(1).max(20),
   expiryTime: zod.string(),
   pickupLat: zod.number(),
   pickupLng: zod.number(),
-  pickupAddress: zod.string().nullish(),
-  imageUrl: zod.string().nullish(),
-  notes: zod.string().nullish(),
+  pickupAddress: zod.string().max(200).nullish(),
+  imageUrl: zod.string().max(2000).nullish(),
+  notes: zod.string().max(1000).nullish(),
 });
 
 /**
@@ -175,13 +175,13 @@ export const UpdateFoodListingParams = zod.object({
 });
 
 export const UpdateFoodListingBody = zod.object({
-  foodName: zod.string().optional(),
-  foodType: zod.string().optional(),
+  foodName: zod.string().min(1).max(100).optional(),
+  foodType: zod.string().min(1).max(50).optional(),
   quantity: zod.number().optional(),
-  unit: zod.string().optional(),
+  unit: zod.string().min(1).max(20).optional(),
   expiryTime: zod.string().optional(),
-  pickupAddress: zod.string().nullish(),
-  notes: zod.string().nullish(),
+  pickupAddress: zod.string().max(200).nullish(),
+  notes: zod.string().max(1000).nullish(),
   status: zod
     .enum(["available", "partially_allocated", "fully_allocated", "expired"])
     .optional(),
@@ -311,12 +311,12 @@ export const ListRequestsResponse = zod.array(ListRequestsResponseItem);
  */
 export const CreateRequestBody = zod.object({
   requiredQuantity: zod.number(),
-  unit: zod.string(),
+  unit: zod.string().min(1).max(20),
   urgency: zod.enum(["low", "medium", "high"]),
   lat: zod.number(),
   lng: zod.number(),
-  address: zod.string().nullish(),
-  notes: zod.string().nullish(),
+  address: zod.string().max(200).nullish(),
+  notes: zod.string().max(1000).nullish(),
 });
 
 /**
@@ -362,10 +362,10 @@ export const UpdateRequestParams = zod.object({
 
 export const UpdateRequestBody = zod.object({
   requiredQuantity: zod.number().optional(),
-  unit: zod.string().optional(),
+  unit: zod.string().min(1).max(20).optional(),
   urgency: zod.enum(["low", "medium", "high"]).optional(),
-  address: zod.string().nullish(),
-  notes: zod.string().nullish(),
+  address: zod.string().max(200).nullish(),
+  notes: zod.string().max(1000).nullish(),
   status: zod
     .enum(["open", "partially_filled", "fulfilled", "cancelled"])
     .optional(),

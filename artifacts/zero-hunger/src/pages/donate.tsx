@@ -1,14 +1,27 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { useCreateFoodListing } from "@workspace/api-client-react";
+import { useDonateLogic } from "@/services/donate.service";
 import { motion } from "framer-motion";
 import { Leaf } from "lucide-react";
 import { useLocation } from "wouter";
@@ -20,13 +33,13 @@ const donateSchema = z.object({
   unit: z.string().min(1, "Unit is required"),
   expiryTime: z.string().min(1, "Expiry time is required"),
   pickupAddress: z.string().min(5, "Address is required"),
+  pickupLat: z.number().optional(),
+  pickupLng: z.number().optional(),
   notes: z.string().optional(),
 });
 
 export default function Donate() {
-  const { toast } = useToast();
-  const createFoodListing = useCreateFoodListing();
-  const [, setLocation] = useLocation();
+  const { createFoodListing, onSubmit } = useDonateLogic();
 
   const form = useForm<z.infer<typeof donateSchema>>({
     resolver: zodResolver(donateSchema),
@@ -37,26 +50,17 @@ export default function Donate() {
       unit: "kg",
       expiryTime: "",
       pickupAddress: "",
+      pickupLat: undefined,
+      pickupLng: undefined,
       notes: "",
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof donateSchema>) => {
-    try {
-      await createFoodListing.mutateAsync({
-        data: {
-          ...values,
-          // Mock lat/lng for simplicity, in a real app this would use geocoding
-          pickupLat: 40.7128 + (Math.random() - 0.5) * 0.1,
-          pickupLng: -74.0060 + (Math.random() - 0.5) * 0.1,
-        }
-      });
-      toast({ title: "Donation Listed", description: "Your food donation is now available for matching." });
-      setLocation("/dashboard");
-    } catch (error: any) {
-      toast({ title: "Failed to list donation", description: error.message || "An error occurred", variant: "destructive" });
-    }
-  };
+  const [mapModalOpen, setMapModalOpen] = useState(false);
+  const [selectedPos, setSelectedPos] = useState<[number, number] | null>(null);
+  const mapRef = useRef<any>(null);
+
+  // onSubmit handled by useDonateLogic
 
   return (
     <div className="space-y-6 pb-8 max-w-2xl mx-auto">
@@ -66,19 +70,30 @@ export default function Donate() {
         </div>
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Donate Food</h1>
-          <p className="text-muted-foreground">List surplus food for immediate rescue.</p>
+          <p className="text-muted-foreground">
+            List surplus food for immediate rescue.
+          </p>
         </div>
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4 }}
+      >
         <Card className="border-card-border shadow-sm">
           <CardHeader>
             <CardTitle>Food Details</CardTitle>
-            <CardDescription>Provide accurate information to help match this food quickly.</CardDescription>
+            <CardDescription>
+              Provide accurate information to help match this food quickly.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form
+                onSubmit={form.handleSubmit(onSubmit)}
+                className="space-y-6"
+              >
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -87,7 +102,10 @@ export default function Donate() {
                       <FormItem>
                         <FormLabel>Food Name</FormLabel>
                         <FormControl>
-                          <Input placeholder="e.g., Sourdough Bread" {...field} />
+                          <Input
+                            placeholder="e.g., Sourdough Bread"
+                            {...field}
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -146,7 +164,9 @@ export default function Donate() {
                       <FormControl>
                         <Input type="datetime-local" {...field} />
                       </FormControl>
-                      <CardDescription className="text-xs">When must this be consumed or collected by?</CardDescription>
+                      <CardDescription className="text-xs">
+                        When must this be consumed or collected by?
+                      </CardDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -159,8 +179,33 @@ export default function Donate() {
                     <FormItem>
                       <FormLabel>Pickup Address</FormLabel>
                       <FormControl>
-                        <Input placeholder="123 Main St, City" {...field} />
+                        <Input
+                          placeholder="123 Main St, City"
+                          maxLength={200}
+                          {...field}
+                        />
                       </FormControl>
+                      <div className="mt-2 flex items-center gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setMapModalOpen(true)}
+                        >
+                          Pick on map
+                        </Button>
+                        <div className="text-sm text-muted-foreground">
+                          {form.getValues("pickupLat") &&
+                          form.getValues("pickupLng") ? (
+                            <span>
+                              Selected:{" "}
+                              {form.getValues("pickupLat")?.toFixed(5)},{" "}
+                              {form.getValues("pickupLng")?.toFixed(5)}
+                            </span>
+                          ) : (
+                            <span>No coordinates selected</span>
+                          )}
+                        </div>
+                      </div>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -173,14 +218,22 @@ export default function Donate() {
                     <FormItem>
                       <FormLabel>Additional Notes</FormLabel>
                       <FormControl>
-                        <Textarea placeholder="Pickup instructions, allergens, etc." {...field} />
+                        <Textarea
+                          placeholder="Pickup instructions, allergens, etc."
+                          maxLength={1000}
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
 
-                <Button type="submit" className="w-full" disabled={createFoodListing.isPending}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={createFoodListing.isPending}
+                >
                   {createFoodListing.isPending ? "Listing..." : "List Donation"}
                 </Button>
               </form>
@@ -188,6 +241,97 @@ export default function Donate() {
           </CardContent>
         </Card>
       </motion.div>
+
+      {mapModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
+          <div className="bg-background w-[90%] max-w-3xl rounded-lg p-4">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-lg font-semibold">Select Pickup Location</h3>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    navigator.geolocation?.getCurrentPosition(
+                      (pos) => {
+                        const lat = pos.coords.latitude;
+                        const lng = pos.coords.longitude;
+                        setSelectedPos([lat, lng]);
+                        if (mapRef.current) {
+                          mapRef.current.setView([lat, lng], 15);
+                        }
+                      },
+                      () => {
+                        // ignore
+                      },
+                    );
+                  }}
+                >
+                  Locate me
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setMapModalOpen(false)}
+                >
+                  Close
+                </Button>
+              </div>
+            </div>
+
+            <div className="h-72 rounded-md overflow-hidden">
+              <MapContainer
+                ref={mapRef as any}
+                center={selectedPos ?? [40.7128, -74.006]}
+                zoom={13}
+                className="h-full w-full"
+              >
+                <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+                <MapClickSetter
+                  onClick={(lat, lng) => {
+                    setSelectedPos([lat, lng]);
+                  }}
+                />
+                {selectedPos && <Marker position={selectedPos} />}
+              </MapContainer>
+            </div>
+
+            <div className="mt-3 flex justify-end">
+              <Button
+                onClick={() => {
+                  if (selectedPos) {
+                    form.setValue("pickupLat", selectedPos[0]);
+                    form.setValue("pickupLng", selectedPos[1]);
+                    form.setValue(
+                      "pickupAddress",
+                      `${selectedPos[0].toFixed(5)}, ${selectedPos[1].toFixed(5)}`,
+                    );
+                  }
+                  setMapModalOpen(false);
+                }}
+              >
+                Use this location
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
+}
+
+// small helper component to listen for clicks on the map
+import { MapContainer, TileLayer, Marker, useMapEvents } from "react-leaflet";
+
+function MapClickSetter({
+  onClick,
+}: {
+  onClick: (lat: number, lng: number) => void;
+}) {
+  useMapEvents({
+    click(e) {
+      onClick(e.latlng.lat, e.latlng.lng);
+    },
+  });
+  return null;
 }

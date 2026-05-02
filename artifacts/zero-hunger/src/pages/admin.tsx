@@ -1,35 +1,19 @@
 import { useState } from "react";
-import { useListUsers, useListMatches, useRunMatching, useGetDashboardStats, getListMatchesQueryKey } from "@workspace/api-client-react";
+import { useListUsers, useListMatches, useGetDashboardStats } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useQueryClient } from "@tanstack/react-query";
-import { useToast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { Users, Zap, ShieldAlert, CheckCircle, XCircle } from "lucide-react";
+import { useAdminLogic } from "@/services/admin.service";
 
 export default function Admin() {
   const { data: users, isLoading: usersLoading } = useListUsers();
   const { data: matches, isLoading: matchesLoading } = useListMatches();
   const { data: stats, isLoading: statsLoading } = useGetDashboardStats();
-  const runMatching = useRunMatching();
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-
-  const handleRunMatching = async () => {
-    try {
-      const result = await runMatching.mutateAsync();
-      toast({ 
-        title: "Matching Engine Completed", 
-        description: `Found ${result.matches.length} matches, created ${result.deliveriesCreated} deliveries.` 
-      });
-      queryClient.invalidateQueries({ queryKey: getListMatchesQueryKey() });
-    } catch (error: any) {
-      toast({ title: "Matching Failed", description: error.message, variant: "destructive" });
-    }
-  };
+  const { runMatching, handleRunMatching } = useAdminLogic();
 
   const isLoading = usersLoading || matchesLoading || statsLoading;
 

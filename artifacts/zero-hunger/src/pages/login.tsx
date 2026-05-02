@@ -1,36 +1,53 @@
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useAuth } from "@/contexts/AuthContext";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Leaf, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
 import { Link } from "wouter";
+import { useLoginLogic } from "@/services/login.service";
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  email: z.string().email().max(254),
+  password: z.string().min(6).max(128),
 });
 
 const registerSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
-  password: z.string().min(6),
+  name: z.string().min(2).max(100),
+  email: z.string().email().max(254),
+  password: z.string().min(6).max(128),
   role: z.enum(["donor", "ngo", "volunteer", "admin"]),
-  organizationName: z.string().optional(),
+  organizationName: z.string().max(100).optional(),
 });
 
 export default function Login() {
-  const { login, register } = useAuth();
+  const { onLoginSubmit, onRegisterSubmit, isSubmitting } = useLoginLogic();
   const { toast } = useToast();
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -39,39 +56,23 @@ export default function Login() {
 
   const registerForm = useForm<z.infer<typeof registerSchema>>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { name: "", email: "", password: "", role: "donor", organizationName: "" },
+    defaultValues: {
+      name: "",
+      email: "",
+      password: "",
+      role: "donor",
+      organizationName: "",
+    },
   });
 
-  const onLoginSubmit = async (values: z.infer<typeof loginSchema>) => {
-    setIsSubmitting(true);
-    try {
-      await login(values);
-      toast({ title: "Welcome back", description: "Successfully logged in." });
-    } catch (error: any) {
-      toast({ title: "Login failed", description: error.message || "Invalid credentials", variant: "destructive" });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const onRegisterSubmit = async (values: z.infer<typeof registerSchema>) => {
-    setIsSubmitting(true);
-    try {
-      await register(values);
-      toast({ title: "Account created", description: "Welcome to RePlate!" });
-    } catch (error: any) {
-      toast({ title: "Registration failed", description: error.message || "Failed to create account", variant: "destructive" });
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  // Handlers moved to useLoginLogic
 
   return (
     <div className="min-h-[100dvh] w-full flex items-center justify-center bg-background p-4 relative overflow-hidden">
       <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/20 rounded-full blur-[100px]" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-secondary/20 rounded-full blur-[100px]" />
-      
-      <motion.div 
+
+      <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
@@ -81,8 +82,12 @@ export default function Login() {
           <div className="bg-primary/20 p-4 rounded-2xl text-primary mb-4">
             <Leaf className="w-12 h-12" />
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">RePlate</h1>
-          <p className="text-foreground/60 mt-2 text-center">Mission control for food rescue.</p>
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+            RePlate
+          </h1>
+          <p className="text-foreground/60 mt-2 text-center">
+            Mission control for food rescue.
+          </p>
         </div>
 
         <div className="mb-4">
@@ -105,7 +110,10 @@ export default function Login() {
             <CardContent>
               <TabsContent value="login">
                 <Form {...loginForm}>
-                  <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
+                  <form
+                    onSubmit={loginForm.handleSubmit(onLoginSubmit)}
+                    className="space-y-4"
+                  >
                     <FormField
                       control={loginForm.control}
                       name="email"
@@ -113,7 +121,12 @@ export default function Login() {
                         <FormItem>
                           <FormLabel>Email</FormLabel>
                           <FormControl>
-                            <Input placeholder="you@example.com" {...field} />
+                            <Input
+                              autoComplete="email"
+                              placeholder="you@example.com"
+                              maxLength={254}
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -126,13 +139,23 @@ export default function Login() {
                         <FormItem>
                           <FormLabel>Password</FormLabel>
                           <FormControl>
-                            <Input type="password" placeholder="••••••••" {...field} />
+                            <Input
+                              type="password"
+                              autoComplete="current-password"
+                              placeholder="••••••••"
+                              maxLength={128}
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                    <Button type="submit" className="w-full" disabled={isSubmitting}>
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      disabled={isSubmitting}
+                    >
                       {isSubmitting ? "Logging in..." : "Log In"}
                     </Button>
                   </form>
@@ -141,7 +164,10 @@ export default function Login() {
 
               <TabsContent value="register">
                 <Form {...registerForm}>
-                  <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                  <form
+                    onSubmit={registerForm.handleSubmit(onRegisterSubmit)}
+                    className="space-y-4"
+                  >
                     <FormField
                       control={registerForm.control}
                       name="name"
@@ -149,7 +175,12 @@ export default function Login() {
                         <FormItem>
                           <FormLabel>Full Name</FormLabel>
                           <FormControl>
-                            <Input placeholder="John Doe" {...field} />
+                            <Input
+                              autoComplete="name"
+                              placeholder="John Doe"
+                              maxLength={100}
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -162,7 +193,12 @@ export default function Login() {
                         <FormItem>
                           <FormLabel>Email</FormLabel>
                           <FormControl>
-                            <Input placeholder="you@example.com" {...field} />
+                            <Input
+                              autoComplete="email"
+                              placeholder="you@example.com"
+                              maxLength={254}
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -175,7 +211,13 @@ export default function Login() {
                         <FormItem>
                           <FormLabel>Password</FormLabel>
                           <FormControl>
-                            <Input type="password" placeholder="••••••••" {...field} />
+                            <Input
+                              type="password"
+                              autoComplete="new-password"
+                              placeholder="••••••••"
+                              maxLength={128}
+                              {...field}
+                            />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -187,7 +229,10 @@ export default function Login() {
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Role</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select a role" />
@@ -196,15 +241,19 @@ export default function Login() {
                             <SelectContent>
                               <SelectItem value="donor">Food Donor</SelectItem>
                               <SelectItem value="ngo">NGO / Charity</SelectItem>
-                              <SelectItem value="volunteer">Volunteer Driver</SelectItem>
-                              <SelectItem value="admin">Administrator</SelectItem>
+                              <SelectItem value="volunteer">
+                                Volunteer Driver
+                              </SelectItem>
+                              <SelectItem value="admin">
+                                Administrator
+                              </SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                    {['donor', 'ngo'].includes(registerForm.watch('role')) && (
+                    {["donor", "ngo"].includes(registerForm.watch("role")) && (
                       <FormField
                         control={registerForm.control}
                         name="organizationName"
@@ -212,14 +261,24 @@ export default function Login() {
                           <FormItem>
                             <FormLabel>Organization Name</FormLabel>
                             <FormControl>
-                              <Input placeholder="Org Name" {...field} value={field.value || ''} />
+                              <Input
+                                autoComplete="organization"
+                                placeholder="Org Name"
+                                maxLength={100}
+                                {...field}
+                                value={field.value || ""}
+                              />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
                         )}
                       />
                     )}
-                    <Button type="submit" className="w-full" disabled={isSubmitting}>
+                    <Button
+                      type="submit"
+                      className="w-full"
+                      disabled={isSubmitting}
+                    >
                       {isSubmitting ? "Creating account..." : "Register"}
                     </Button>
                   </form>

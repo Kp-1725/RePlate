@@ -24,18 +24,21 @@ pnpm workspace monorepo using TypeScript. Full-stack food redistribution platfor
 A real-time food redistribution platform matching surplus food to NGOs.
 
 ### User Roles
+
 - **Donor**: Restaurants/households listing surplus food
 - **NGO**: Food banks creating requests
 - **Volunteer**: Delivery agents
 - **Admin**: Platform managers
 
 ### Demo Login Credentials (password: `password` for all)
+
 - Donor: `donor@greenkitchen.com`
 - NGO: `ngo@hopengo.org`
 - Volunteer: `volunteer@example.com`
 - Admin: `admin@zerohunger.org`
 
 ### Pages
+
 - `/` — Login/Register
 - `/dashboard` — Impact metrics, expiring soon alerts, recent activity
 - `/map` — Interactive Leaflet map with food/request/delivery markers
@@ -44,7 +47,17 @@ A real-time food redistribution platform matching surplus food to NGOs.
 - `/deliveries` — Delivery tracking with status pipeline
 - `/admin` — Admin panel, user list, smart matching engine
 
+### Telegram Bot Ingestion
+
+- `POST /api/integrations/telegram/listings`
+- Requires header `x-bot-secret: <TELEGRAM_BOT_SECRET>`
+- Set `TELEGRAM_BOT_SECRET` in `artifacts/api-server/.env`
+- Body includes the normal food listing fields plus `donorEmail`
+- The donor email must already exist in the app as a donor account
+- The endpoint reuses the existing food-listing creation flow so bot-created listings appear everywhere else in the app
+
 ### Color Palette
+
 - `#EFEAD4` → background (soft cream)
 - `#DDE7B2` → light green sections
 - `#B1C07B` → primary green (buttons, highlights)

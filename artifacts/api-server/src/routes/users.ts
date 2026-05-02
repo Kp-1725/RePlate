@@ -1,23 +1,22 @@
 import { Router } from "express";
-import { db } from "@workspace/db";
-import { usersTable } from "@workspace/db";
+import { getCollections } from "@workspace/db";
 import { authMiddleware } from "../middlewares/auth";
 
 const router = Router();
 
 router.get("/", authMiddleware, async (_req, res) => {
-  const users = await db.select({
-    id: usersTable.id,
-    name: usersTable.name,
-    email: usersTable.email,
-    role: usersTable.role,
-    organizationName: usersTable.organizationName,
-    lat: usersTable.lat,
-    lng: usersTable.lng,
-    createdAt: usersTable.createdAt,
-  }).from(usersTable);
+  const { users } = await getCollections();
+  const records = await users
+    .find({}, { projection: { passwordHash: 0 } })
+    .sort({ createdAt: -1 })
+    .toArray();
 
-  res.json(users.map(u => ({ ...u, createdAt: u.createdAt.toISOString() })));
+  res.json(
+    records.map((user) => ({
+      ...user,
+      createdAt: user.createdAt.toISOString(),
+    })),
+  );
 });
 
 export default router;

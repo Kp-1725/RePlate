@@ -1,0 +1,18 @@
+export const APP_ROUTES = {
+  HOME: "/",
+  LOGIN: "/login",
+  DASHBOARD: "/dashboard",
+  MAP: "/map",
+  DONATE: "/donate",
+  REQUESTS: "/requests",
+  DELIVERIES: "/deliveries",
+  MY_LISTINGS: "/my-listings",
+  IMPACT: "/impact",
+  PROFILE: "/profile",
+  NGO_BROWSE: "/browse",
+  VOLUNTEER_ROUTE: "/volunteer/route",
+  ADMIN: "/admin",
+  FOODBRIDGE: "/foodbridge",
+  FOODCLOCK: "/foodclock",
+  EXPIRY_ROUTE: "/expiry-route",
+} as const;
